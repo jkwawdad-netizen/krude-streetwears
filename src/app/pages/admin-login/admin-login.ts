@@ -42,9 +42,10 @@ export class AdminLogin {
         next: (response) => {
           this.adminAuth.saveToken(response.token);
 
-          this.router.navigate([
-            '/admin/dashboard'
-          ]);
+          this.router.navigateByUrl(
+            '/admin/dashboard',
+            { replaceUrl: true }
+          );
         },
 
         error: (error) => {

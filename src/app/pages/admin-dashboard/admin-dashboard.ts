@@ -13,6 +13,8 @@ import {
   ProductService,
   Product
 } from '../../services/product.service';
+import { AdminAuth } from '../../services/admin-auth';
+import { Router } from '@angular/router';
 
 interface StoreOrder {
   id: number | string;
@@ -56,6 +58,8 @@ export class AdminDashboard implements OnInit {
   
   private productService = inject(ProductService);
   private cdr = inject(ChangeDetectorRef);
+  private adminAuth = inject(AdminAuth);
+  private router = inject(Router);
 
   products: Product[] = [];
   orders: StoreOrder[] = [];
@@ -89,6 +93,11 @@ export class AdminDashboard implements OnInit {
   ngOnInit(): void {
     this.loadProducts();
     this.loadOrders();
+  }
+
+  logout(): void {
+    this.adminAuth.logout();
+    this.router.navigateByUrl('/admin/login', { replaceUrl: true });
   }
 
   loadProducts(): void {

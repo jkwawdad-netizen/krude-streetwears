@@ -5,8 +5,20 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { Router, RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
 
 import { ProductService } from '../services/product.service';
+
+interface ProductEntry {
+  name: string;
+  price: number;
+  category: string;
+  stock: number;
+  description: string;
+  sizesInput: string;
+  selectedFile: File | null;
+  selectedFileName: string;
+}
 
 @Component({
   selector: 'app-add-product',
@@ -25,19 +37,10 @@ export class AddProduct {
   private productService = inject(ProductService);
   private router = inject(Router);
 
-  product = {
-    name: '',
-    price: 0,
-    category: '',
-    stock: 0,
-    description: ''
-  };
-
-  sizesInput = '';
-
-  selectedFile: File | null = null;
-
-  selectedFileName = '';
+  products: ProductEntry[] = [
+    this.createEmptyProduct(),
+    this.createEmptyProduct()
+  ];
 
   isLoading = false;
 
@@ -45,140 +48,90 @@ export class AddProduct {
 
   errorMessage = '';
 
-  onFileSelected(event: Event): void {
-
+  onFileSelected(event: Event, index: number): void {
     const input =
       event.target as HTMLInputElement;
+    if (!input.files || input.files.length === 0) return;
 
-    if (
-      input.files &&
-      input.files.length > 0
-    ) {
-
-      this.selectedFile =
-        input.files[0];
-
-      this.selectedFileName =
-        this.selectedFile.name;
-    }
+    const file = input.files[0];
+    this.products[index].selectedFile = file;
+    this.products[index].selectedFileName = file.name;
   }
 
   addProduct(): void {
-
     this.successMessage = '';
-
     this.errorMessage = '';
 
-    if (!this.selectedFile) {
+    for (let index = 0; index < this.products.length; index++) {
+      const product = this.products[index];
 
-      this.errorMessage =
-        'Please select a product image.';
+      if (!product.name.trim()) {
+        this.errorMessage = `Please enter a name for Product ${index + 1}.`;
+        return;
+      }
 
-      return;
+      if (!product.category) {
+        this.errorMessage = `Please select a category for Product ${index + 1}.`;
+        return;
+      }
+
+      if (!product.selectedFile) {
+        this.errorMessage = `Please select an image for Product ${index + 1}.`;
+        return;
+      }
     }
 
     this.isLoading = true;
-
-    const formData =
-      new FormData();
-
-    formData.append(
-      'name',
-      this.product.name
-    );
-
-    formData.append(
-      'price',
-      this.product.price.toString()
-    );
-
-    formData.append(
-      'category',
-      this.product.category
-    );
-
-    formData.append(
-      'stock',
-      this.product.stock.toString()
-    );
-
-    formData.append(
-      'description',
-      this.product.description
-    );
-
-    const sizes =
-      this.sizesInput
+    const uploads = this.products.map(product => {
+      const formData = new FormData();
+      const sizes = product.sizesInput
         .split(',')
         .map(size => size.trim())
-        .filter(
-          size => size.length > 0
-        );
+        .filter(size => size.length > 0);
 
-    formData.append(
-      'sizes',
-      JSON.stringify(sizes)
-    );
+      formData.append('name', product.name);
+      formData.append('price', product.price.toString());
+      formData.append('category', product.category);
+      formData.append('stock', product.stock.toString());
+      formData.append('description', product.description);
+      formData.append('sizes', JSON.stringify(sizes));
+      formData.append('image', product.selectedFile as File);
 
-    formData.append(
-      'image',
-      this.selectedFile
-    );
+      return this.productService.addProduct(formData);
+    });
 
-    this.productService
-      .addProduct(formData)
-      .subscribe({
+    forkJoin(uploads).subscribe({
+      next: () => {
+        this.isLoading = false;
+        this.successMessage = 'Both products uploaded successfully!';
+        this.products = [
+          this.createEmptyProduct(),
+          this.createEmptyProduct()
+        ];
 
-        next: () => {
-
-          this.isLoading = false;
-
-          this.successMessage =
-            'Product uploaded successfully!';
-
-          this.product = {
-            name: '',
-            price: 0,
-            category: '',
-            stock: 0,
-            description: ''
-          };
-
-          this.sizesInput = '';
-
-          this.selectedFile = null;
-
-          this.selectedFileName = '';
-
-          /*
-           * Return to the Admin Dashboard
-           * after the product is uploaded.
-           *
-           * The dashboard will load the
-           * latest products automatically.
-           */
-          setTimeout(() => {
-
-            this.router.navigate([
-              '/admin/dashboard'
-            ]);
-
-          }, 800);
-
-        },
-
-        error: (error: any) => {
-
-          this.isLoading = false;
-
-          this.errorMessage =
-            error.error?.message ||
-            'Could not upload product. Please try again.';
-
-        }
-
-      });
-
+        setTimeout(() => {
+          this.router.navigate(['/admin/dashboard']);
+        }, 800);
+      },
+      error: (error: any) => {
+        this.isLoading = false;
+        this.errorMessage =
+          error.error?.message ||
+          'Could not upload both products. Please try again.';
+      }
+    });
   }
 
+  private createEmptyProduct(): ProductEntry {
+    return {
+      name: '',
+      price: 0,
+      category: '',
+      stock: 0,
+      description: '',
+      sizesInput: '',
+      selectedFile: null,
+      selectedFileName: ''
+    };
+  }
 }

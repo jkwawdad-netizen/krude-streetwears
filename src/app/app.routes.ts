@@ -14,6 +14,7 @@ import { AdminDashboard } from './pages/admin-dashboard/admin-dashboard';
 import { AddProduct } from './add-product/add-product';
 import { AdminOrders } from './admin/orders/orders';
 import { PaymentCallback } from './pages/payment-callback/payment-callback';
+import { adminAuthGuard } from './auth.guard';
 
 export const routes: Routes = [
   { path: '', component: Home },
@@ -27,10 +28,10 @@ export const routes: Routes = [
   { path: 'payment/callback', component: PaymentCallback },
 
   { path: 'admin/login', component: AdminLogin },
-  { path: 'admin/dashboard', component: AdminDashboard },
-  { path: 'admin/add-product', component: AddProduct },
-  { path: 'admin/orders', component: AdminOrders },
-  { path: 'admin/edit-product/:id', component: EditProduct },
+  { path: 'admin/dashboard', component: AdminDashboard, canActivate: [adminAuthGuard] },
+  { path: 'admin/add-product', component: AddProduct, canActivate: [adminAuthGuard] },
+  { path: 'admin/orders', component: AdminOrders, canActivate: [adminAuthGuard] },
+  { path: 'admin/edit-product/:id', component: EditProduct, canActivate: [adminAuthGuard] },
 
   { path: '**', redirectTo: '' }
 ];

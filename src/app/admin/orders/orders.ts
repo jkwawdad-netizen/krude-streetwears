@@ -9,7 +9,8 @@ import { environment } from '../../../environments/environment';
 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { AdminAuth } from '../../services/admin-auth';
 
 interface StoreOrder {
   id: number | string;
@@ -60,6 +61,8 @@ interface StoreOrder {
 })
 export class AdminOrders implements OnInit {
   private cdr = inject(ChangeDetectorRef);
+  private adminAuth = inject(AdminAuth);
+  private router = inject(Router);
 
   orders: StoreOrder[] = [];
   ordersLoading = false;
@@ -183,6 +186,11 @@ export class AdminOrders implements OnInit {
 
   ngOnInit(): void {
     this.loadOrders();
+  }
+
+  logout(): void {
+    this.adminAuth.logout();
+    this.router.navigateByUrl('/admin/login', { replaceUrl: true });
   }
 
   private getAuthHeaders(): HeadersInit {

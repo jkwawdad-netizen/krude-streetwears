@@ -5,15 +5,13 @@
       <p class="eyebrow">KRŪDE STREETWEARS</p>
       <h1>Add Product</h1>
       <p class="subtitle">
-        Add a new item to your online store.
+        Add two new items to your online store in one submission.
       </p>
     </div>
 
-```
 <a routerLink="/admin/dashboard" class="back-btn">
   ← Back to Dashboard
 </a>
-```
 
   </div>
 
@@ -22,26 +20,25 @@
     (ngSubmit)="addProduct()"
   >
 
-```
-<!-- IMAGE -->
-
-<section class="form-section">
+<div class="product-entry-grid">
+<section class="form-section product-entry" *ngFor="let product of products; let i = index">
 
   <div class="section-heading">
-    <span>01</span>
+    <span>{{ i + 1 }}</span>
 
     <div>
-      <h2>Product Image</h2>
-      <p>Upload a clear image of the product.</p>
+      <h2>Product {{ i + 1 }}</h2>
+      <p>Image and details for this product.</p>
     </div>
   </div>
 
+  <h3 class="subheading">Product Image</h3>
   <label class="upload-box">
 
     <input
       type="file"
       accept="image/*"
-      (change)="onFileSelected($event)"
+      (change)="onFileSelected($event, i)"
       hidden
     />
 
@@ -52,7 +49,7 @@
       </div>
 
       <strong>
-        {{ selectedFileName || 'Choose Product Image' }}
+        {{ product.selectedFileName || 'Choose Product Image' }}
       </strong>
 
       <small>
@@ -63,22 +60,7 @@
 
   </label>
 
-</section>
-
-
-<!-- BASIC INFORMATION -->
-
-<section class="form-section">
-
-  <div class="section-heading">
-    <span>02</span>
-
-    <div>
-      <h2>Product Information</h2>
-      <p>Enter the basic details of your product.</p>
-    </div>
-  </div>
-
+  <h3 class="subheading product-info-heading">Product Information</h3>
 
   <div class="form-grid">
 
@@ -87,7 +69,7 @@
 
       <input
         type="text"
-        name="name"
+        [name]="'name-' + i"
         [(ngModel)]="product.name"
         placeholder="e.g. Classic Oversized T-Shirt"
         required
@@ -100,7 +82,7 @@
       <label>Category</label>
 
       <select
-        name="category"
+      [name]="'category-' + i"
         [(ngModel)]="product.category"
         required
       >
@@ -156,7 +138,7 @@
 
       <input
         type="number"
-        name="price"
+        [name]="'price-' + i"
         [(ngModel)]="product.price"
         min="0"
         placeholder="0"
@@ -172,7 +154,7 @@
 
       <input
         type="number"
-        name="stock"
+        [name]="'stock-' + i"
         [(ngModel)]="product.stock"
         min="0"
         placeholder="0"
@@ -188,8 +170,8 @@
 
       <input
         type="text"
-        name="sizes"
-        [(ngModel)]="sizesInput"
+        [name]="'sizes-' + i"
+        [(ngModel)]="product.sizesInput"
         placeholder="e.g. M, L, XL"
       />
 
@@ -205,7 +187,7 @@
       <label>Description</label>
 
       <textarea
-        name="description"
+      [name]="'description-' + i"
         [(ngModel)]="product.description"
         rows="6"
         placeholder="Describe the product..."
@@ -216,6 +198,7 @@
   </div>
 
 </section>
+</div>
 
 
 <!-- ACTIONS -->
@@ -235,7 +218,7 @@
     [disabled]="isLoading"
   >
 
-    {{ isLoading ? 'Uploading...' : 'Upload Product' }}
+    {{ isLoading ? 'Uploading...' : 'Upload 2 Products' }}
 
   </button>
 
